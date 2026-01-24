@@ -2,95 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Dark luxurious theme */
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 0 0% 6%;
+    --card-foreground: 0 0% 98%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 6%;
+    --popover-foreground: 0 0% 98%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 120 100% 62%;
+    --primary-foreground: 0 0% 4%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 28 100% 50%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 60%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 344 100% 60%;
+    --accent-foreground: 0 0% 98%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 0 0% 14%;
+    --input: 0 0% 14%;
+    --ring: 120 100% 62%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
+
+    /* Neon Colors */
+    --neon-green: 120 100% 62%;
+    --neon-orange: 28 100% 50%;
+    --neon-red: 344 100% 60%;
+    --neon-blue: 200 100% 60%;
+    --neon-pink: 320 100% 60%;
+    --neon-yellow: 50 100% 50%;
+    --neon-white: 0 0% 100%;
+
+    /* Glassmorphism */
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-blur: 20px;
+
+    /* Shadows & Glows */
+    --glow-green: 0 0 60px hsla(120, 100%, 62%, 0.4), 0 0 120px hsla(120, 100%, 62%, 0.2);
+    --glow-orange: 0 0 60px hsla(28, 100%, 50%, 0.4), 0 0 120px hsla(28, 100%, 50%, 0.2);
+    --glow-red: 0 0 60px hsla(344, 100%, 60%, 0.4), 0 0 120px hsla(344, 100%, 60%, 0.2);
 
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
     --sidebar-primary: 240 5.9% 10%;
-
     --sidebar-primary-foreground: 0 0% 98%;
-
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
   }
 }
 
@@ -99,7 +77,205 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  /* Glassmorphism Card */
+  .glass-card {
+    @apply relative overflow-hidden rounded-2xl;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+  }
+
+  .glass-card-hover {
+    @apply glass-card transition-all duration-500;
+  }
+
+  .glass-card-hover:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+    transform: translateY(-4px);
+  }
+
+  /* Neon Text Effects */
+  .neon-text-green {
+    color: hsl(var(--neon-green));
+    text-shadow: 
+      0 0 10px hsla(120, 100%, 62%, 0.8),
+      0 0 20px hsla(120, 100%, 62%, 0.6),
+      0 0 40px hsla(120, 100%, 62%, 0.4),
+      0 0 80px hsla(120, 100%, 62%, 0.2);
+  }
+
+  .neon-text-orange {
+    color: hsl(var(--neon-orange));
+    text-shadow: 
+      0 0 10px hsla(28, 100%, 50%, 0.8),
+      0 0 20px hsla(28, 100%, 50%, 0.6),
+      0 0 40px hsla(28, 100%, 50%, 0.4),
+      0 0 80px hsla(28, 100%, 50%, 0.2);
+  }
+
+  .neon-text-red {
+    color: hsl(var(--neon-red));
+    text-shadow: 
+      0 0 10px hsla(344, 100%, 60%, 0.8),
+      0 0 20px hsla(344, 100%, 60%, 0.6),
+      0 0 40px hsla(344, 100%, 60%, 0.4),
+      0 0 80px hsla(344, 100%, 60%, 0.2);
+  }
+
+  /* Neon Border Glow */
+  .neon-border-green {
+    box-shadow: 
+      0 0 5px hsla(120, 100%, 62%, 0.5),
+      0 0 20px hsla(120, 100%, 62%, 0.3),
+      inset 0 0 20px hsla(120, 100%, 62%, 0.1);
+    border-color: hsl(var(--neon-green));
+  }
+
+  .neon-border-orange {
+    box-shadow: 
+      0 0 5px hsla(28, 100%, 50%, 0.5),
+      0 0 20px hsla(28, 100%, 50%, 0.3),
+      inset 0 0 20px hsla(28, 100%, 50%, 0.1);
+    border-color: hsl(var(--neon-orange));
+  }
+
+  /* Gradient Backgrounds */
+  .gradient-radial-green {
+    background: radial-gradient(
+      ellipse at center,
+      hsla(120, 100%, 62%, 0.15) 0%,
+      transparent 70%
+    );
+  }
+
+  .gradient-radial-orange {
+    background: radial-gradient(
+      ellipse at center,
+      hsla(28, 100%, 50%, 0.15) 0%,
+      transparent 70%
+    );
+  }
+
+  .gradient-radial-mixed {
+    background: 
+      radial-gradient(ellipse at 20% 30%, hsla(120, 100%, 62%, 0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 70%, hsla(28, 100%, 50%, 0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, hsla(344, 100%, 60%, 0.05) 0%, transparent 60%);
+  }
+
+  /* Premium Button */
+  .btn-neon {
+    @apply relative px-8 py-4 font-semibold text-background rounded-full overflow-hidden transition-all duration-300;
+    background: linear-gradient(135deg, hsl(var(--neon-green)), hsl(var(--neon-orange)));
+    box-shadow: 
+      0 0 20px hsla(120, 100%, 62%, 0.4),
+      0 0 40px hsla(120, 100%, 62%, 0.2);
+  }
+
+  .btn-neon:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+      0 0 30px hsla(120, 100%, 62%, 0.6),
+      0 0 60px hsla(120, 100%, 62%, 0.3);
+  }
+
+  .btn-neon-outline {
+    @apply relative px-8 py-4 font-semibold rounded-full overflow-hidden transition-all duration-300;
+    background: transparent;
+    border: 2px solid hsl(var(--neon-green));
+    color: hsl(var(--neon-green));
+    box-shadow: 
+      0 0 10px hsla(120, 100%, 62%, 0.2),
+      inset 0 0 20px hsla(120, 100%, 62%, 0.05);
+  }
+
+  .btn-neon-outline:hover {
+    background: hsla(120, 100%, 62%, 0.1);
+    box-shadow: 
+      0 0 20px hsla(120, 100%, 62%, 0.4),
+      inset 0 0 30px hsla(120, 100%, 62%, 0.1);
+    transform: translateY(-2px);
+  }
+
+  /* Animated Background */
+  .animated-bg {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .animated-bg::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(ellipse at 30% 20%, hsla(120, 100%, 62%, 0.08) 0%, transparent 40%),
+      radial-gradient(ellipse at 70% 80%, hsla(28, 100%, 50%, 0.08) 0%, transparent 40%);
+    animation: float 20s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(2%, 2%) rotate(1deg); }
+    50% { transform: translate(-1%, 3%) rotate(-1deg); }
+    75% { transform: translate(-2%, -1%) rotate(0.5deg); }
+  }
+
+  /* Scrollbar Styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted));
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground));
+  }
+}
+
+@layer utilities {
+  .text-gradient-neon {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(var(--neon-green)), hsl(var(--neon-orange)));
+  }
+
+  .animate-pulse-slow {
+    animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow {
+    from {
+      filter: drop-shadow(0 0 20px hsla(120, 100%, 62%, 0.4));
+    }
+    to {
+      filter: drop-shadow(0 0 40px hsla(120, 100%, 62%, 0.6));
+    }
   }
 }
