@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { MessageCircle, Loader2, Sparkles, Check } from 'lucide-react';
+import { MessageCircle, Loader2, Sparkles, Check, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
@@ -19,13 +20,15 @@ const COST_PER_SQM = 500;
 const ADMIN_PHONE = '917337233885';
 
 const neonColors = [
-  { id: 'green', hsl: '120 100% 62%', hex: '#39FF14' },
-  { id: 'orange', hsl: '28 100% 50%', hex: '#FF6B00' },
-  { id: 'red', hsl: '344 100% 60%', hex: '#FF3366' },
-  { id: 'blue', hsl: '200 100% 60%', hex: '#33BFFF' },
-  { id: 'pink', hsl: '320 100% 60%', hex: '#FF33CC' },
-  { id: 'yellow', hsl: '50 100% 50%', hex: '#FFD700' },
-  { id: 'white', hsl: '0 0% 100%', hex: '#FFFFFF' },
+  { id: 'green', name: 'Neon Green', hsl: '120 100% 62%', hex: '#39FF14' },
+  { id: 'orange', name: 'Neon Orange', hsl: '28 100% 50%', hex: '#FF6B00' },
+  { id: 'red', name: 'Neon Red', hsl: '344 100% 60%', hex: '#FF3366' },
+  { id: 'blue', name: 'Neon Blue', hsl: '200 100% 60%', hex: '#33BFFF' },
+  { id: 'pink', name: 'Neon Pink', hsl: '320 100% 60%', hex: '#FF33CC' },
+  { id: 'yellow', name: 'Neon Yellow', hsl: '50 100% 50%', hex: '#FFD700' },
+  { id: 'purple', name: 'Neon Purple', hsl: '280 100% 60%', hex: '#9933FF' },
+  { id: 'cyan', name: 'Neon Cyan', hsl: '180 100% 50%', hex: '#00FFFF' },
+  { id: 'white', name: 'Warm White', hsl: '40 100% 95%', hex: '#FFF8E7' },
 ];
 
 const EstimatePage = () => {
@@ -41,6 +44,7 @@ const EstimatePage = () => {
   const [errors, setErrors] = useState<Partial<FormData>>({});
   const [isGenerating, setIsGenerating] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [generationError, setGenerationError] = useState<string | null>(null);
 
   const selectedColor = neonColors.find((c) => c.id === formData.color) || neonColors[0];
 
@@ -53,29 +57,52 @@ const EstimatePage = () => {
     return { length, breadth, area, cost };
   }, [formData.length, formData.breadth]);
 
-  // Generate neon preview (simulated since we need Cloud for AI)
-  const generatePreview = async () => {
+  // Generate neon preview using AI
+  const generatePreview = useCallback(async () => {
     if (!formData.neonText.trim()) return;
     
     setIsGenerating(true);
+    setGenerationError(null);
     
-    // Simulate AI generation delay
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    
-    // Use a placeholder neon-style image
-    setPreviewUrl(`https://images.unsplash.com/photo-1563089145-599997674d42?w=800&auto=format&fit=crop`);
-    setIsGenerating(false);
-  };
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-neon-image', {
+        body: { 
+          neonText: formData.neonText, 
+          color: selectedColor.name 
+        }
+      });
+
+      if (error) {
+        console.error('Generation error:', error);
+        setGenerationError('Failed to generate preview');
+        toast.error('Failed to generate neon preview');
+        return;
+      }
+
+      if (data?.imageUrl) {
+        setPreviewUrl(data.imageUrl);
+      } else if (data?.error) {
+        setGenerationError(data.error);
+        toast.error(data.error);
+      }
+    } catch (err) {
+      console.error('Error calling generate function:', err);
+      setGenerationError('Network error');
+      toast.error('Failed to connect to image service');
+    } finally {
+      setIsGenerating(false);
+    }
+  }, [formData.neonText, selectedColor.name]);
 
   // Regenerate when text or color changes
   useEffect(() => {
-    if (formData.neonText.trim()) {
+    if (formData.neonText.trim() && formData.neonText.length >= 2) {
       const debounce = setTimeout(() => {
         generatePreview();
-      }, 1000);
+      }, 1500);
       return () => clearTimeout(debounce);
     }
-  }, [formData.neonText, formData.color, i18n.language]);
+  }, [formData.neonText, formData.color, generatePreview]);
 
   const validateForm = (): boolean => {
     const newErrors: Partial<FormData> = {};
@@ -362,66 +389,111 @@ const EstimatePage = () => {
               transition={{ duration: 0.6, delay: 0.4 }}
             >
               <div className="glass-card p-8 lg:p-10 h-full flex flex-col">
-                <div className="flex items-center gap-2 mb-6">
-                  <Sparkles size={20} className="text-primary" />
-                  <h3 className="text-lg font-semibold">{t('estimate.preview')}</h3>
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-2">
+                    <Sparkles size={20} className="text-primary" />
+                    <h3 className="text-lg font-semibold">{t('estimate.preview')}</h3>
+                  </div>
+                  {formData.neonText && !isGenerating && (
+                    <button
+                      onClick={generatePreview}
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <RefreshCw size={16} />
+                      Regenerate
+                    </button>
+                  )}
                 </div>
 
-                <div className="flex-1 flex items-center justify-center min-h-[400px] rounded-xl bg-muted/30 border border-border relative overflow-hidden">
-                  {/* Neon Text Preview */}
+                <div className="flex-1 flex flex-col items-center justify-center min-h-[400px] rounded-xl bg-black border border-border relative overflow-hidden">
+                  {/* AI Generated Neon Preview */}
                   {formData.neonText ? (
-                    <div className="relative w-full h-full flex items-center justify-center p-8">
-                      {/* Background Image */}
-                      {previewUrl && (
-                        <div
-                          className="absolute inset-0 bg-cover bg-center opacity-30"
-                          style={{ backgroundImage: `url(${previewUrl})` }}
-                        />
+                    <div className="relative w-full h-full flex flex-col">
+                      {/* AI Generated Image */}
+                      {previewUrl && !isGenerating && (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          className="flex-1 flex items-center justify-center p-4"
+                        >
+                          <img
+                            src={previewUrl}
+                            alt={`Neon sign: ${formData.neonText}`}
+                            className="max-w-full max-h-[350px] object-contain rounded-lg shadow-2xl"
+                            style={{
+                              boxShadow: `0 0 40px ${selectedColor.hex}40, 0 0 80px ${selectedColor.hex}20`
+                            }}
+                          />
+                        </motion.div>
                       )}
                       
-                      {/* Neon Text Display */}
-                      <motion.div
-                        key={formData.neonText + formData.color}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="relative z-10 text-center"
-                      >
-                        <h2
-                          className="text-3xl sm:text-4xl lg:text-5xl font-bold break-words max-w-full px-4"
-                          style={{
-                            color: selectedColor.hex,
-                            textShadow: `
-                              0 0 10px ${selectedColor.hex},
-                              0 0 20px ${selectedColor.hex},
-                              0 0 40px ${selectedColor.hex},
-                              0 0 80px ${selectedColor.hex}
-                            `,
-                          }}
-                        >
-                          {formData.neonText}
-                        </h2>
-                      </motion.div>
+                      {/* Fallback Neon Text Display (while no image) */}
+                      {!previewUrl && !isGenerating && (
+                        <div className="flex-1 flex items-center justify-center p-8">
+                          <motion.h2
+                            key={formData.neonText + formData.color}
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="text-3xl sm:text-4xl lg:text-5xl font-bold break-words max-w-full px-4 text-center"
+                            style={{
+                              color: selectedColor.hex,
+                              textShadow: `
+                                0 0 10px ${selectedColor.hex},
+                                0 0 20px ${selectedColor.hex},
+                                0 0 40px ${selectedColor.hex},
+                                0 0 80px ${selectedColor.hex}
+                              `,
+                            }}
+                          >
+                            {formData.neonText}
+                          </motion.h2>
+                        </div>
+                      )}
 
                       {/* Loading Overlay */}
                       {isGenerating && (
-                        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-20">
-                          <div className="flex flex-col items-center gap-3">
-                            <Loader2 size={32} className="animate-spin text-primary" />
+                        <div className="absolute inset-0 bg-black flex items-center justify-center z-20">
+                          <div className="flex flex-col items-center gap-4">
+                            <div className="relative">
+                              <Loader2 size={40} className="animate-spin text-primary" />
+                              <div 
+                                className="absolute inset-0 blur-xl opacity-50"
+                                style={{ backgroundColor: selectedColor.hex }}
+                              />
+                            </div>
                             <p className="text-sm text-muted-foreground">
                               {t('estimate.generating')}
+                            </p>
+                            <p className="text-xs text-muted-foreground/60">
+                              Creating your neon masterpiece...
                             </p>
                           </div>
                         </div>
                       )}
+
+                      {/* Error State */}
+                      {generationError && !isGenerating && (
+                        <div className="absolute bottom-4 left-4 right-4 glass-card p-3 rounded-lg text-center">
+                          <p className="text-sm text-destructive">{generationError}</p>
+                          <button
+                            onClick={generatePreview}
+                            className="text-xs text-primary hover:underline mt-1"
+                          >
+                            Try again
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ) : (
-                    <div className="text-center text-muted-foreground">
+                    <div className="text-center text-muted-foreground p-8">
                       <Sparkles size={48} className="mx-auto mb-4 opacity-30" />
-                      <p>Enter your neon text to see preview</p>
+                      <p>Enter your neon text to see AI-generated preview</p>
+                      <p className="text-xs mt-2 text-muted-foreground/60">
+                        Supports English, Telugu & Hindi text
+                      </p>
                     </div>
                   )}
                 </div>
-
                 {/* Color indicator */}
                 {formData.neonText && (
                   <div className="mt-6 flex items-center gap-3">
