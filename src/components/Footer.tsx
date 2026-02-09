@@ -71,7 +71,7 @@ const Footer = () => {
             <ul className="space-y-4">
               <li className="flex items-center gap-3 text-muted-foreground">
                 <Phone size={18} className="text-primary" />
-                <span>+91 9908214130</span>
+                <span>+91 7337233885</span>
               </li>
               <li className="flex items-center gap-3 text-muted-foreground">
                 <Mail size={18} className="text-primary" />
@@ -79,7 +79,7 @@ const Footer = () => {
               </li>
               <li className="flex items-start gap-3 text-muted-foreground">
                 <MapPin size={18} className="text-primary mt-1" />
-                <span>Hyderabad, Telangana, India</span>
+                <span>Jaggayyapeta, Andhra Pradesh</span>
               </li>
             </ul>
 
