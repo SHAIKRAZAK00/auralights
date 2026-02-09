@@ -88,7 +88,9 @@ const Footer = () => {
               <h5 className="text-sm font-medium mb-3">{t('footer.followUs')}</h5>
               <div className="flex items-center gap-4">
                 <a
-                  href="#"
+                  href="https://www.instagram.com/auralightz03"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="p-2 glass-card rounded-lg hover:bg-primary/10 transition-colors"
                 >
                   <Instagram size={20} className="text-primary" />
