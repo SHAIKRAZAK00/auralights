@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Phone, Mail, MapPin, MessageCircle, Instagram, Facebook, Twitter } from 'lucide-react';
+import { Phone, Mail, MapPin, MessageCircle, Instagram } from 'lucide-react';
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -94,18 +94,6 @@ const Footer = () => {
                   className="p-2 glass-card rounded-lg hover:bg-primary/10 transition-colors"
                 >
                   <Instagram size={20} className="text-primary" />
-                </a>
-                <a
-                  href="#"
-                  className="p-2 glass-card rounded-lg hover:bg-primary/10 transition-colors"
-                >
-                  <Facebook size={20} className="text-primary" />
-                </a>
-                <a
-                  href="#"
-                  className="p-2 glass-card rounded-lg hover:bg-primary/10 transition-colors"
-                >
-                  <Twitter size={20} className="text-primary" />
                 </a>
               </div>
             </div>
