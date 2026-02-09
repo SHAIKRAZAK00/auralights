@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
 import ShowcaseSection from '@/components/ShowcaseSection';
 import Footer from '@/components/Footer';
+
+const MotionLink = motion(Link);
 
 const Index = () => {
   const { t } = useTranslation();
@@ -82,14 +85,14 @@ const Index = () => {
             <p className="text-muted-foreground text-lg mb-8 max-w-xl mx-auto">
               Get a free estimate for your custom neon sign today. Our team will bring your vision to life.
             </p>
-            <motion.a
-              href="/estimate"
+            <MotionLink
+              to="/estimate"
               className="btn-neon inline-block"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
               {t('hero.cta')}
-            </motion.a>
+            </MotionLink>
           </motion.div>
         </div>
       </section>
